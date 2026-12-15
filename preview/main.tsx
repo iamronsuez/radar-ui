@@ -1,218 +1,364 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Building2, Download, FileText, Pencil, Receipt, Trash2, UserPlus, Users } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
+import { AlertDialog } from "../src/components/alert-dialog";
+import { Avatar } from "../src/components/avatar";
 import { Button } from "../src/components/button";
-import { ConfirmDialog } from "../src/components/confirm-dialog";
-import { Drawer, DrawerSummary } from "../src/components/drawer";
+import { Checkbox } from "../src/components/checkbox";
+import { Combobox } from "../src/components/combobox";
+import { Dialog } from "../src/components/dialog";
+import { Drawer } from "../src/components/drawer";
 import { Kbd } from "../src/components/kbd";
-import { Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "../src/components/menu";
-import { Tooltip } from "../src/components/tooltip";
-import { Checkbox, ChoiceGroup, Radio } from "../src/components/checkbox";
-import { Combobox, type ComboboxOption } from "../src/components/combobox";
+import { Menu } from "../src/components/menu";
+import { Radio } from "../src/components/radio";
 import { Select } from "../src/components/select";
 import { Switch } from "../src/components/switch";
-import { TabPanel, Tabs } from "../src/components/tabs";
+import { Tabs } from "../src/components/tabs";
+import { Tooltip } from "../src/components/tooltip";
 
 // Sample data for the preview only.
 const params = new URLSearchParams(location.search);
 if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
 
-const people: ComboboxOption[] = [
-  { value: "1", label: "Ana Rojas", description: "Administración · 9 empresas", person: { id: 1 } },
-  { value: "2", label: "Matías Soto", description: "Contador · 8 empresas", person: { id: 2 } },
-  { value: "3", label: "Camila Pérez", description: "Contadora · 7 empresas", person: { id: 3 } },
-  { value: "4", label: "Diego Fuentes", description: "Invitación pendiente", person: { id: 4 }, disabled: true },
+type Person = { id: string; name: string; initials: string; detail: string };
+const people: Person[] = [
+  { id: "1", name: "Ana Rojas", initials: "AR", detail: "Administración · 9 empresas" },
+  { id: "2", name: "Matías Soto", initials: "MS", detail: "Contador · 8 empresas" },
+  { id: "3", name: "Camila Pérez", initials: "CP", detail: "Contadora · 7 empresas" },
+  { id: "4", name: "Diego Fuentes", initials: "DF", detail: "Contador · 3 empresas" },
+];
+const peopleItems = Combobox.createItems(people, { getValue: (p) => p.id, getLabel: (p) => p.name });
+const byId = new Map(people.map((p) => [p.id, p]));
+
+const periods = [
+  { value: "2026-11", label: "Noviembre 2026" },
+  { value: "2026-10", label: "Octubre 2026" },
+  { value: "2026-09", label: "Septiembre 2026" },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6">
-      <h2 className="text-heading text-ink">{title}</h2>
+    <section className="flex flex-col gap-4">
+      <h2 className="border-b border-line pb-2 text-base font-bold">{title}</h2>
       {children}
     </section>
   );
 }
 
-function Label({ htmlFor, id, children }: { htmlFor?: string; id?: string; children: ReactNode }) {
-  return (
-    <label htmlFor={htmlFor} id={id} className="text-label text-ink">
-      {children}
-    </label>
-  );
-}
-
 function App() {
   const [tab, setTab] = useState("summary");
-  const [filter, setFilter] = useState("all");
-  const [period, setPeriod] = useState("2026-11");
+  const [period, setPeriod] = useState<string | null>("2026-11");
   const [owner, setOwner] = useState<string | null>("1");
   const [team, setTeam] = useState<string[]>(["1", "3"]);
   const [mail, setMail] = useState(true);
-  const [robot, setRobot] = useState(false);
   const [terms, setTerms] = useState(true);
-  const [all, setAll] = useState(false);
+  const [freq, setFreq] = useState("month");
   const [last, setLast] = useState("Nada todavía");
   const [sort, setSort] = useState("urgency");
   const [drawer, setDrawer] = useState(params.get("open") === "drawer");
   const [confirm, setConfirm] = useState(params.get("open") === "confirm");
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
-      <header>
-        <h1 className="text-title text-ink">@radar/ui</h1>
-        <p className="text-body text-ink-muted">Componentes de Radar Contable sobre Base UI. Datos de ejemplo.</p>
-      </header>
+    <Tooltip.Provider>
+      <main className="mx-auto flex max-w-3xl flex-col gap-10 p-8">
+        <header className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold">@radar/ui</h1>
+          <p className="text-ink-muted">Radar Contable sobre Base UI, con el look de sus ejemplos. Datos de ejemplo.</p>
+        </header>
 
-      <Section title="Tabs">
-        <Tabs
-          id="firm"
-          label="Secciones de la empresa"
-          variant="underline"
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { id: "summary", label: "Resumen", icon: Building2 },
-            { id: "tax", label: "Tributario", icon: Receipt, count: 3 },
-            { id: "docs", label: "Documentos", icon: FileText, count: 12 },
-            { id: "people", label: "Personas", icon: Users, modified: true },
-            { id: "dt", label: "DT", disabled: true },
-          ]}
-        />
-        <TabPanel tabsId="firm" value={tab} className="text-body text-ink-muted">
-          Panel: {tab}
-        </TabPanel>
-        <Tabs
-          label="Filtro de cartera"
-          value={filter}
-          onChange={setFilter}
-          tabs={[
-            { id: "all", label: "Todas", count: 24 },
-            { id: "urgent", label: "Urgentes", count: 2 },
-            { id: "unassigned", label: "Sin asignar", count: 1 },
-          ]}
-        />
-      </Section>
+        <Section title="Tabs">
+          <Tabs.Root value={tab} onValueChange={(v) => setTab(String(v))}>
+            <Tabs.List aria-label="Secciones de la empresa">
+              <Tabs.Tab value="summary">Resumen</Tabs.Tab>
+              <Tabs.Tab value="tax">Tributario</Tabs.Tab>
+              <Tabs.Tab value="rcv">RCV</Tabs.Tab>
+              <Tabs.Tab value="docs">Documentos</Tabs.Tab>
+              <Tabs.Tab value="dt" disabled>
+                DT
+              </Tabs.Tab>
+              <Tabs.Indicator />
+            </Tabs.List>
+            <Tabs.Panels>
+              <Tabs.Panel value="summary">4 hallazgos abiertos, 2 urgentes.</Tabs.Panel>
+              <Tabs.Panel value="tax">F29 de noviembre sin declarar.</Tabs.Panel>
+              <Tabs.Panel value="rcv">128 compras y 342 ventas en noviembre.</Tabs.Panel>
+              <Tabs.Panel value="docs">12 documentos del robot.</Tabs.Panel>
+              <Tabs.Panel value="dt">Sin lectura de la DT.</Tabs.Panel>
+            </Tabs.Panels>
+          </Tabs.Root>
+        </Section>
 
-      <Section title="Select y Combobox">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="period">Periodo</Label>
-            <Select id="period" value={period} onChange={(e) => setPeriod(e.target.value)} data-testid="period">
-              <option value="2026-11">Noviembre 2026</option>
-              <option value="2026-10">Octubre 2026</option>
-              <option value="2026-09">Septiembre 2026</option>
-              <option value="2026-08" disabled>
-                Agosto 2026 (sin lectura)
-              </option>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="kind">Tipo de vencimiento</Label>
-            <Select id="kind" defaultValue="" className="w-52">
-              <option value="">Todos</option>
-              <optgroup label="Mensuales">
-                <option value="f29">F29</option>
-                <option value="prev">Cotizaciones</option>
-              </optgroup>
-              <optgroup label="Anuales">
-                <option value="f22">Renta (F22)</option>
-                <option value="dj">Declaraciones juradas</option>
-              </optgroup>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label id="owner-label">Responsable</Label>
-            <Combobox aria-labelledby="owner-label" options={people} value={owner} onValueChange={setOwner} placeholder="Elegir persona" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label id="team-label">Equipo (hasta 3)</Label>
-            <Combobox aria-labelledby="team-label" multiple max={3} options={people} value={team} onValueChange={setTeam} />
-          </div>
-        </div>
-      </Section>
+        <Section title="Select y Combobox">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Select.Root items={periods} value={period} onValueChange={setPeriod}>
+              <div className="flex flex-col items-start gap-1">
+                <Select.Label>Periodo</Select.Label>
+                <Select.Trigger data-testid="period">
+                  <Select.Value />
+                  <Select.Icon />
+                </Select.Trigger>
+              </div>
+              <Select.Popup>
+                {periods.map((p) => (
+                  <Select.Item key={p.value} value={p.value}>
+                    {p.label}
+                  </Select.Item>
+                ))}
+                <Select.Item value="2026-08" disabled>
+                  Agosto 2026 (sin lectura)
+                </Select.Item>
+              </Select.Popup>
+            </Select.Root>
 
-      <Section title="Switch, Checkbox y Radio">
-        <div className="flex flex-col gap-3">
-          <Switch label="Correo de la oficina" checked={mail} onCheckedChange={setMail} />
-          <Switch aria-label="Robot diario" checked={robot} onCheckedChange={setRobot} stateText={null} />
-          <Switch label="Conector de Claude" checked={false} disabled />
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Checkbox label="Acepto los términos" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-          <Checkbox label="Todas las empresas" indeterminate={!all} checked={all} onCheckedChange={setAll} />
-          <Checkbox label="Sin permiso" disabled />
-          <Checkbox card label="Avisar al responsable" description="Cada hallazgo urgente le llega por correo." defaultChecked />
-        </div>
-        <ChoiceGroup legend="Frecuencia del informe">
-          <Radio name="freq" value="month" label="Mensual" defaultChecked />
-          <Radio name="freq" value="quarter" label="Trimestral" />
-        </ChoiceGroup>
-      </Section>
-      <Section title="Menú, Tooltip, Drawer y ConfirmDialog">
-        <div className="flex flex-wrap items-center gap-3">
-          <Menu label="Más acciones para Panadería La Espiga">
-            <MenuLabel>Panadería La Espiga SpA</MenuLabel>
-            <MenuItem icon={Pencil} shortcut={<Kbd>E</Kbd>} onSelect={() => setLast("Editar")}>
-              Editar empresa
-            </MenuItem>
-            <MenuItem icon={Download} description="Con los filtros de la vista" onSelect={() => setLast("Exportar")}>
-              Exportar a Excel
-            </MenuItem>
-            <MenuItem disabled>Pausar robot</MenuItem>
-            <MenuSeparator />
-            <MenuItem icon={Trash2} danger onSelect={() => setConfirm(true)}>
-              Eliminar empresa
-            </MenuItem>
-          </Menu>
-          <Menu trigger={<Button variant="secondary">Ordenar</Button>} align="start">
-            <MenuRadioGroup value={sort} onValueChange={setSort}>
-              <MenuRadioItem value="urgency">Por urgencia</MenuRadioItem>
-              <MenuRadioItem value="name">Por nombre</MenuRadioItem>
-            </MenuRadioGroup>
-          </Menu>
-          <Tooltip content="Atajo: Ctrl + K para buscar desde cualquier parte">
-            <Button variant="ghost">Buscar</Button>
-          </Tooltip>
-          <Button onClick={() => setDrawer(true)}>Invitar persona</Button>
-          <span className="text-caption text-ink-muted" data-testid="last">
-            Última acción: {last} · orden: {sort}
-          </span>
-        </div>
-      </Section>
-      <Drawer
-        open={drawer}
-        onOpenChange={setDrawer}
-        title="Invitar persona"
-        description="Le llega un enlace que vence en 48 horas."
-        icon={<UserPlus />}
-        progress={{ step: 1, total: 2 }}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDrawer(false)}>
-              Cancelar
+            <Select.Root defaultValue="all" items={{ all: "Todos", f29: "F29", prev: "Cotizaciones", f22: "Renta (F22)", dj: "Declaraciones juradas" }}>
+              <div className="flex flex-col items-start gap-1">
+                <Select.Label>Tipo de vencimiento</Select.Label>
+                <Select.Trigger>
+                  <Select.Value />
+                  <Select.Icon />
+                </Select.Trigger>
+              </div>
+              <Select.Popup>
+                <Select.Item value="all">Todos</Select.Item>
+                <Select.Separator />
+                <Select.Group>
+                  <Select.GroupLabel>Mensuales</Select.GroupLabel>
+                  <Select.Item value="f29">F29</Select.Item>
+                  <Select.Item value="prev">Cotizaciones</Select.Item>
+                </Select.Group>
+                <Select.Group>
+                  <Select.GroupLabel>Anuales</Select.GroupLabel>
+                  <Select.Item value="f22">Renta (F22)</Select.Item>
+                  <Select.Item value="dj">Declaraciones juradas</Select.Item>
+                </Select.Group>
+              </Select.Popup>
+            </Select.Root>
+
+            <Combobox.Root items={peopleItems} value={owner} onValueChange={(v: string | null) => setOwner(v)}>
+              <div className="flex flex-col gap-1">
+                <Combobox.Label htmlFor="owner">Responsable</Combobox.Label>
+                <Combobox.InputGroup>
+                  <Combobox.Input id="owner" placeholder="Buscar persona" />
+                  <Combobox.Actions />
+                </Combobox.InputGroup>
+              </div>
+              <Combobox.Popup>
+                <Combobox.Empty>Nadie con ese nombre.</Combobox.Empty>
+                <Combobox.List>
+                  {(p: Person) => (
+                    <Combobox.Item key={p.id} value={p.id}>
+                      <div className="font-medium">{p.name}</div>
+                      <div className="mt-0.5 text-xs opacity-70">{p.detail}</div>
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Root>
+
+            <Combobox.Root items={peopleItems} multiple value={team} onValueChange={(v: string[]) => setTeam(v)}>
+              <div className="flex flex-col gap-1">
+                <Combobox.Label htmlFor="team">Equipo</Combobox.Label>
+                <Combobox.InputGroup>
+                  <Combobox.Chips>
+                    <Combobox.Value>
+                      {(ids: string[]) =>
+                        ids.map((id) => (
+                          <Combobox.Chip key={id} removeLabel={`Quitar a ${byId.get(id)?.name}`}>
+                            {byId.get(id)?.name}
+                          </Combobox.Chip>
+                        ))
+                      }
+                    </Combobox.Value>
+                    <Combobox.Input id="team" placeholder={team.length ? "" : "Agregar persona"} />
+                  </Combobox.Chips>
+                  <Combobox.Actions />
+                </Combobox.InputGroup>
+              </div>
+              <Combobox.Popup>
+                <Combobox.Empty>Nadie con ese nombre.</Combobox.Empty>
+                <Combobox.List>
+                  {(p: Person) => (
+                    <Combobox.Item key={p.id} value={p.id}>
+                      {p.name}
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Root>
+          </div>
+        </Section>
+
+        <Section title="Switch, Checkbox y Radio">
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-2">
+              <Switch.Root checked={mail} onCheckedChange={setMail}>
+                <Switch.Thumb />
+              </Switch.Root>
+              Correo de la oficina
+            </label>
+            <label className="flex items-center gap-2 text-ink-disabled">
+              <Switch.Root disabled>
+                <Switch.Thumb />
+              </Switch.Root>
+              Conector de Claude
+            </label>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="flex items-center gap-2">
+              <Checkbox.Root checked={terms} onCheckedChange={setTerms}>
+                <Checkbox.Indicator />
+              </Checkbox.Root>
+              Acepto los términos
+            </label>
+            <label className="flex items-center gap-2">
+              <Checkbox.Root indeterminate>
+                <Checkbox.Indicator />
+              </Checkbox.Root>
+              Todas las empresas
+            </label>
+            <label className="flex items-center gap-2 text-ink-disabled">
+              <Checkbox.Root disabled>
+                <Checkbox.Indicator />
+              </Checkbox.Root>
+              Sin permiso
+            </label>
+          </div>
+          <div className="flex flex-col gap-1">
+            <div id="freq" className="font-bold">
+              Frecuencia del informe
+            </div>
+            <Radio.Group aria-labelledby="freq" value={freq} onValueChange={(v) => setFreq(String(v))}>
+              {[
+                ["month", "Mensual"],
+                ["quarter", "Trimestral"],
+              ].map(([v, l]) => (
+                <label key={v} className="flex items-center gap-2">
+                  <Radio.Root value={v}>
+                    <Radio.Indicator />
+                  </Radio.Root>
+                  {l}
+                </label>
+              ))}
+            </Radio.Group>
+          </div>
+        </Section>
+
+        <Section title="Botones, menú, tooltip y avatar">
+          <div className="flex flex-wrap items-center gap-3">
+            <Menu.Root>
+              <Menu.Trigger render={<Button size="icon" aria-label="Más acciones para Panadería La Espiga" />}>
+                <EllipsisVertical aria-hidden className="size-4" />
+              </Menu.Trigger>
+              <Menu.Popup align="start">
+                <Menu.Group>
+                  <Menu.GroupLabel>Panadería La Espiga SpA</Menu.GroupLabel>
+                  <Menu.Item onClick={() => setLast("Editar")}>
+                    Editar empresa <Kbd className="ml-auto">E</Kbd>
+                  </Menu.Item>
+                  <Menu.Item onClick={() => setLast("Exportar")}>Exportar a Excel</Menu.Item>
+                  <Menu.Item disabled>Pausar robot</Menu.Item>
+                </Menu.Group>
+                <Menu.Separator />
+                <Menu.Item data-danger onClick={() => setConfirm(true)}>
+                  Eliminar empresa
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Root>
+            <Menu.Root>
+              <Menu.Trigger>Ordenar</Menu.Trigger>
+              <Menu.Popup align="start">
+                <Menu.RadioGroup value={sort} onValueChange={(v) => setSort(String(v))}>
+                  <Menu.RadioItem value="urgency">Por urgencia</Menu.RadioItem>
+                  <Menu.RadioItem value="name">Por nombre</Menu.RadioItem>
+                </Menu.RadioGroup>
+              </Menu.Popup>
+            </Menu.Root>
+            <Tooltip.Root>
+              <Tooltip.Trigger render={<Button variant="ghost" />}>Buscar</Tooltip.Trigger>
+              <Tooltip.Popup>Atajo: Ctrl + K para buscar desde cualquier parte</Tooltip.Popup>
+            </Tooltip.Root>
+            <Button variant="primary" onClick={() => setDrawer(true)}>
+              Invitar persona
             </Button>
-            <Button onClick={() => setDrawer(false)}>Enviar invitación</Button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invite-role">Rol</Label>
-          <Select id="invite-role" defaultValue="accountant">
-            <option value="admin">Administración</option>
-            <option value="accountant">Contador/a</option>
-          </Select>
-        </div>
-        <DrawerSummary rows={[{ label: "Empresas a cargo", value: "0" }, { label: "Invitaciones abiertas", value: "2" }]} />
-      </Drawer>
-      <ConfirmDialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title="¿Eliminar Panadería La Espiga SpA?"
-        description="Se borran sus hallazgos y documentos del robot. No se puede deshacer."
-        confirmLabel="Eliminar empresa"
-        onConfirm={() => setLast("Eliminar")}
-      />
-    </main>
+            <Dialog.Root>
+              <Dialog.Trigger>Ver plazos</Dialog.Trigger>
+              <Dialog.Popup>
+                <Dialog.Title>Vencimientos de la semana</Dialog.Title>
+                <Dialog.Description>F29 de noviembre el lunes 21/12: 18 empresas, 3 sin declarar.</Dialog.Description>
+                <Dialog.Actions>
+                  <Dialog.Close render={<Button />}>Cerrar</Dialog.Close>
+                </Dialog.Actions>
+              </Dialog.Popup>
+            </Dialog.Root>
+            <div className="flex -space-x-px">
+              {people.slice(0, 3).map((p) => (
+                <Avatar.Root key={p.id} title={p.name}>
+                  <Avatar.Fallback>{p.initials}</Avatar.Fallback>
+                </Avatar.Root>
+              ))}
+            </div>
+          </div>
+          <p className="text-ink-muted" data-testid="last">
+            Última acción: {last} · orden: {sort}
+          </p>
+        </Section>
+
+        <Drawer.Root open={drawer} onOpenChange={setDrawer}>
+          <Drawer.Popup>
+            <Drawer.Header>
+              <Drawer.Title>Invitar persona</Drawer.Title>
+              <Drawer.Description>Le llega un enlace que vence en 48 horas.</Drawer.Description>
+            </Drawer.Header>
+            <Drawer.Content>
+              <Select.Root defaultValue="accountant" items={{ admin: "Administración", accountant: "Contador/a" }}>
+                <div className="flex flex-col items-start gap-1">
+                  <Select.Label>Rol</Select.Label>
+                  <Select.Trigger className="w-full">
+                    <Select.Value />
+                    <Select.Icon />
+                  </Select.Trigger>
+                </div>
+                <Select.Popup>
+                  <Select.Item value="admin">Administración</Select.Item>
+                  <Select.Item value="accountant">Contador/a</Select.Item>
+                </Select.Popup>
+              </Select.Root>
+              <dl className="grid grid-cols-[1fr_auto] gap-y-1 border border-line p-3">
+                <dt className="text-ink-muted">Empresas a cargo</dt>
+                <dd className="text-right font-medium">0</dd>
+                <dt className="text-ink-muted">Invitaciones abiertas</dt>
+                <dd className="text-right font-medium">2</dd>
+              </dl>
+            </Drawer.Content>
+            <Drawer.Footer>
+              <Drawer.Close render={<Button />}>Cancelar</Drawer.Close>
+              <Button variant="primary" onClick={() => setDrawer(false)}>
+                Enviar invitación
+              </Button>
+            </Drawer.Footer>
+          </Drawer.Popup>
+        </Drawer.Root>
+
+        <AlertDialog.Root open={confirm} onOpenChange={setConfirm}>
+          <AlertDialog.Popup>
+            <AlertDialog.Title>¿Eliminar Panadería La Espiga SpA?</AlertDialog.Title>
+            <AlertDialog.Description>Se borran sus hallazgos y documentos del robot. No se puede deshacer.</AlertDialog.Description>
+            <AlertDialog.Actions>
+              <AlertDialog.Close render={<Button />}>Cancelar</AlertDialog.Close>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setLast("Eliminar");
+                  setConfirm(false);
+                }}
+              >
+                Eliminar empresa
+              </Button>
+            </AlertDialog.Actions>
+          </AlertDialog.Popup>
+        </AlertDialog.Root>
+      </main>
+    </Tooltip.Provider>
   );
 }
 
