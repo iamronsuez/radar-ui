@@ -12,8 +12,9 @@ import { withClass } from "../../lib/utils";
 export const Root = BaseMenu.Root;
 
 /** Bordered by default; pass `render={<Button … />}` or a className for another look. */
+/** A bordered button; with `render` (say, a primary Button) it keeps that element's look. */
 export function Trigger({ className, ...props }: React.ComponentProps<typeof BaseMenu.Trigger>) {
-  return <BaseMenu.Trigger {...props} className={withClass(control + " justify-center gap-1.5 pr-2 pl-3", className)} />;
+  return <BaseMenu.Trigger {...props} className={props.render ? className : withClass(control + " justify-center gap-1.5 pr-2 pl-3", className)} />;
 }
 
 export type PopupProps = React.ComponentProps<typeof BaseMenu.Popup> &

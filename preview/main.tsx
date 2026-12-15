@@ -10,6 +10,8 @@ import { Checkbox } from "../src/components/checkbox";
 import { Combobox } from "../src/components/combobox";
 import { Dialog } from "../src/components/dialog";
 import { Drawer } from "../src/components/drawer";
+import { Field } from "../src/components/field";
+import { AppPage } from "./app";
 import { Kbd } from "../src/components/kbd";
 import { Menu } from "../src/components/menu";
 import { Radio } from "../src/components/radio";
@@ -225,6 +227,29 @@ function App() {
           </div>
         </Section>
 
+        <Section title="Field">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field.Root>
+              <Field.Label>Correo</Field.Label>
+              <Field.Control type="email" placeholder="persona@oficina.cl" />
+              <Field.Description>Le llega la invitación ahí.</Field.Description>
+            </Field.Root>
+            <Field.Root invalid>
+              <Field.Label>RUT</Field.Label>
+              <Field.Control defaultValue="76.123.456-1" />
+              <Field.Error match>El dígito verificador no calza.</Field.Error>
+            </Field.Root>
+            <Field.Root disabled>
+              <Field.Label>Oficina</Field.Label>
+              <Field.Control defaultValue="Oficina Demo" />
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>Nota para el cliente</Field.Label>
+              <Field.Control render={<textarea />} placeholder="Opcional" />
+            </Field.Root>
+          </div>
+        </Section>
+
         <Section title="Switch, Checkbox y Radio">
           <div className="flex flex-col gap-3">
             <label className="flex items-center gap-2">
@@ -319,12 +344,16 @@ function App() {
             </Button>
             <Dialog.Root>
               <Dialog.Trigger>Ver plazos</Dialog.Trigger>
-              <Dialog.Popup>
-                <Dialog.Title>Vencimientos de la semana</Dialog.Title>
-                <Dialog.Description>F29 de noviembre el lunes 21/12: 18 empresas, 3 sin declarar.</Dialog.Description>
-                <Dialog.Actions>
+              <Dialog.Popup size="sm">
+                <Dialog.Header>
+                  <Dialog.Title>Vencimientos de la semana</Dialog.Title>
+                </Dialog.Header>
+                <Dialog.Body>
+                  <Dialog.Description>F29 de noviembre el lunes 21/12: 18 empresas, 3 sin declarar.</Dialog.Description>
+                </Dialog.Body>
+                <Dialog.Footer>
                   <Dialog.Close render={<Button />}>Cerrar</Dialog.Close>
-                </Dialog.Actions>
+                </Dialog.Footer>
               </Dialog.Popup>
             </Dialog.Root>
             <div className="flex -space-x-px">
@@ -401,6 +430,6 @@ function App() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {params.get("page") === "app" ? <AppPage /> : <App />}
   </StrictMode>,
 );

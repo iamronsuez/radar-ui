@@ -67,6 +67,29 @@ for (const [look, theme] of [["base", "light"], ["base", "dark"], ["greptile", "
     await p2.screenshot({ path: `${out}/${which}-${tag}.png` });
     await p2.close();
   }
+  // The app shell: sidebar, table and the add-company modal.
+  for (const [file, query, viewport] of [
+    ["app", "", { width: 1440, height: 900 }],
+    ["modal-add", "&open=add", { width: 1440, height: 900 }],
+    ["app-collapsed", "&collapsed=1", { width: 1440, height: 900 }],
+  ]) {
+    const p2 = await browser.newPage({ viewport, deviceScaleFactor: 1.5 });
+    p2.on("pageerror", (e) => errors.push(String(e)));
+    p2.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    await p2.goto(`${base}?page=app&${q}${query}`);
+    await p2.locator("nav[aria-label=\"Menú principal\"]").waitFor();
+    await p2.waitForTimeout(600);
+    await p2.screenshot({ path: `${out}/${file}-${tag}.png` });
+    await p2.close();
+  }
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  phone.on("pageerror", (e) => errors.push(String(e)));
+  await phone.goto(`${base}?page=app&${q}`);
+  await phone.getByRole("button", { name: "Abrir menú" }).click();
+  await phone.waitForTimeout(500);
+  await phone.screenshot({ path: `${out}/app-phone-${tag}.png` });
+  await phone.close();
+
   check(errors.length === 0, `${tag}: no console errors ${errors.join(" | ")}`);
   await page.close();
 }
@@ -184,6 +207,75 @@ check((await alert.count()) === 1, "alert dialog: clicking outside doesn't dismi
 await alert.getByRole("button", { name: "Eliminar empresa" }).click();
 await page.waitForTimeout(300);
 check((await page.getByRole("alertdialog").count()) === 0 && (await page.getByTestId("last").innerText()).includes("Eliminar"), "alert dialog: the verb runs and closes");
+
+// App shell: sidebar, table, modal with a form.
+const app = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await app.goto(`${base}?page=app&look=greptile`);
+const nav = app.getByRole("navigation", { name: "Menú principal" });
+await nav.waitFor();
+check((await nav.getByRole("link", { name: "Cartera" }).getAttribute("aria-current")) === "page", "sidebar: the current page is aria-current");
+const collapse = app.getByRole("button", { name: "Contraer menú" });
+check((await collapse.getAttribute("aria-expanded")) === "true", "sidebar: the trigger says it's expanded");
+await collapse.click();
+await app.waitForTimeout(250);
+check((await app.getByRole("button", { name: "Expandir menú" }).getAttribute("aria-expanded")) === "false", "sidebar: collapses, and the trigger says so");
+check((await nav.getByRole("link", { name: "Hallazgos" }).count()) === 1, "sidebar: collapsed links keep their names");
+await nav.getByRole("link", { name: "Calendario" }).focus();
+await app.keyboard.press("Tab");
+await app.waitForTimeout(700);
+check((await app.getByRole("tooltip").or(app.locator("[data-side=right]")).filter({ hasText: "Documentos" }).count()) >= 1, "sidebar: a collapsed link shows its name on focus");
+await app.getByRole("button", { name: "Expandir menú" }).click();
+
+const table = app.getByRole("table", { name: "Empresas de la cartera" });
+const firstRow = () => table.locator("tbody tr").first().innerText();
+const byName = table.getByRole("columnheader", { name: "Empresa" });
+await byName.getByRole("button").click();
+check((await byName.getAttribute("aria-sort")) === "ascending", "table: sorting a column sets aria-sort");
+check((await firstRow()).includes("Clínica Dental Sonríe"), "table: rows follow the sort");
+await byName.getByRole("button").click();
+check((await byName.getAttribute("aria-sort")) === "descending" && (await firstRow()).includes("Viña Valle Lindo"), "table: a second click reverses it");
+check((await table.getByRole("columnheader", { name: "Hallazgos" }).getAttribute("aria-sort")) === "none", "table: other sortable columns say none");
+await app.getByRole("checkbox", { name: "Seleccionar todas" }).click();
+check((await app.getByTestId("selected").innerText()).startsWith("8"), "table: the header checkbox selects every row");
+await app.getByRole("checkbox", { name: "Seleccionar Viña Valle Lindo SpA" }).click();
+check((await app.getByRole("checkbox", { name: "Seleccionar todas" }).getAttribute("aria-checked")) === "mixed", "table: some rows selected makes the header mixed");
+await app.getByRole("textbox", { name: "Buscar empresa" }).fill("zzz");
+check((await table.innerText()).includes("Ninguna empresa coincide con «zzz»"), "table: the empty row says why");
+await app.getByRole("textbox", { name: "Buscar empresa" }).fill("76.935");
+check((await table.locator("tbody tr").count()) === 1, "table: search filters by RUT");
+await app.getByRole("textbox", { name: "Buscar empresa" }).fill("");
+
+const add = app.getByRole("button", { name: "Agregar empresa" });
+await add.click();
+const modal = app.getByRole("dialog", { name: "Agregar empresa" });
+await modal.waitFor();
+await app.waitForTimeout(300);
+check(await app.getByRole("textbox", { name: "RUT" }).evaluate((el) => el === document.activeElement), "modal: opens on its first field");
+check((await modal.getAttribute("aria-describedby")) !== null, "modal: described by its description");
+await modal.getByRole("button", { name: "Agregar empresa" }).click();
+await app.waitForTimeout(200);
+check((await modal.getByText("Escribe el RUT de la empresa.").count()) === 1, "modal: submitting empty shows the field's error");
+check((await app.getByRole("textbox", { name: "RUT" }).getAttribute("aria-invalid")) === "true", "modal: the field is aria-invalid");
+await app.getByRole("textbox", { name: "RUT" }).fill("76.123.456-0");
+await app.getByLabel("Clave Tributaria").fill("x");
+await modal.getByRole("button", { name: "Agregar empresa" }).click();
+await app.waitForTimeout(400);
+check((await app.getByRole("dialog").count()) === 0 && (await app.getByTestId("added").innerText()).includes("76.123.456-0"), "modal: a valid form submits and closes");
+await add.click();
+await modal.waitFor();
+await app.keyboard.press("Escape");
+await app.waitForTimeout(400);
+check((await app.getByRole("dialog").count()) === 0 && (await add.evaluate((el) => el === document.activeElement)), "modal: Escape closes and returns focus");
+
+await app.setViewportSize({ width: 390, height: 844 });
+await app.waitForTimeout(300);
+await app.getByRole("button", { name: "Abrir menú" }).click();
+const sheet = app.getByRole("dialog", { name: "Menú principal" });
+await sheet.waitFor();
+check((await sheet.getByRole("link", { name: "Cartera" }).count()) === 1, "sidebar: on a phone it opens as a sheet");
+await sheet.getByRole("link", { name: "Bitácora" }).click();
+await app.waitForTimeout(400);
+check((await app.getByRole("dialog").count()) === 0, "sidebar: picking a link closes the sheet");
 
 await browser.close();
 await server.close();

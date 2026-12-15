@@ -13,8 +13,9 @@ import { withClass } from "../../lib/utils";
 export const Root = Base.Root;
 export const Close = Base.Close;
 
+/** A bordered button; with `render` (say, a primary Button) it keeps that element's look. */
 export function Trigger({ className, ...props }: React.ComponentProps<typeof Base.Trigger>) {
-  return <Base.Trigger {...props} className={withClass(control + " justify-center px-3", className)} />;
+  return <Base.Trigger {...props} className={props.render ? className : withClass(control + " justify-center px-3", className)} />;
 }
 
 /** The window with its scrim: portal, backdrop and popup in one. */

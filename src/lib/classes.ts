@@ -30,3 +30,8 @@ export const scrim =
   "fixed inset-0 min-h-dvh bg-scrim transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0";
 /** Titles of dialogs, drawers and cards. */
 export const title = "font-heading text-base font-bold greptile:font-medium";
+/** A text box: inputs and textareas. Invalid fields (Base UI's `data-invalid`) turn the border red. */
+export const textBox =
+  "h-8 w-full min-w-0 rounded-control border border-control-border bg-surface px-2 text-sm font-normal text-ink shadow-control placeholder:text-ink-muted any-pointer-coarse:text-base focus:outline-2 focus:-outline-offset-1 focus:outline-focus greptile:focus:outline-offset-2 data-invalid:border-negative data-invalid:focus:outline-negative data-disabled:border-ink-disabled data-disabled:text-ink-disabled disabled:text-ink-disabled greptile:data-disabled:border-control-border greptile:data-disabled:bg-surface-muted";
+/** A field's label, above its control. */
+export const label = "cursor-default text-sm font-bold text-ink greptile:font-medium";

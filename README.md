@@ -36,12 +36,19 @@ import { Select } from "@radar/ui/components/select";
 | `radio` | Group, Root, Indicator |
 | `menu` | Root, Trigger, Popup, Item (`data-danger` for red), Separator, Group, GroupLabel, RadioGroup, RadioItem |
 | `tooltip` | Provider, Root, Trigger, Popup |
-| `dialog` / `alert-dialog` | Root, Trigger, Popup, Title, Description, Actions, Close |
+| `dialog` (modal) | Root, Trigger, Popup (`size`: sm, md, lg), Header (with ✕), Title, Description, Body, Footer, Close |
+| `alert-dialog` | Root, Trigger, Popup, Title, Description, Actions, Close |
 | `drawer` | Root, Trigger, Popup (`width`: sm, md, lg), Header, Title, Description, Content, Footer, Close |
+| `field` | Root, Label, Control (`render={<textarea />}` for a textarea), Description, Error |
+| `input` | `Input` (a text box outside a form field: a table's search) |
+| `table` | Root, Toolbar, Content, Header, Body, Totals, Row (`selected`), Head (`numeric`, `sort`, `onSort`), Cell (`numeric`), Empty, Footer |
+| `sidebar` | Provider, Root, Header, Content, Group, GroupLabel, Menu, Item, Link (`active`, `icon`, `badge`, `render`), Label, Footer, Trigger, Inset, `useSidebar` |
 | `avatar` | Root, Image, Fallback |
 | `card` | Root, Header, Title, Description, Content |
 | `badge` | `Badge` (`tone`: neutral, danger, warning, success, info) |
 | `kbd` | `Kbd` |
+
+Modals open on their first field (or the ✕ when there's none). A Table is plain HTML: sorting, selection, filters and paging are the screen's state, the parts draw them (`aria-sort`, a selected row, the empty row). The Sidebar is a column that collapses to icons (names as tooltips) on wide screens, and a sheet under 768px; its Link takes `render={<NextLink href=… />}`.
 
 Labels: wrap a Switch, Checkbox or Radio in a `<label>` with its text; Select has `Select.Label`; a Combobox `Label` takes `htmlFor` its `Input`'s id.
 
@@ -62,9 +69,9 @@ Next.js: `transpilePackages: ["@radar/ui"]`. Dark mode: the `.dark` class on `<h
 
 ```sh
 pnpm install
-pnpm preview      # http://localhost:4620, ?theme=dark for dark, ?look=greptile for the Greptile look
+pnpm preview      # http://localhost:4620, ?theme=dark for dark, ?look=greptile for the Greptile look, ?page=app for the app shell (sidebar, table, modal)
 pnpm typecheck
-pnpm shots [dir]  # screenshots of both looks in light and dark with popups open, plus 32 keyboard/ARIA checks
+pnpm shots [dir]  # screenshots of both looks in light and dark with popups open, the app shell (wide, collapsed, phone) and the modal, plus 53 keyboard/ARIA checks
 ```
 
 ## Moving the portal from `packages/ui`
@@ -76,5 +83,8 @@ Every call site changes: the API is now parts, not one component with props. Wha
 - **Combobox**: people (avatar + detail) are composed in `Combobox.Item`; `max` is enforced by the screen in `onValueChange`.
 - **ConfirmDialog → AlertDialog**: clicking outside no longer cancels; the pending label and error line are the screen's.
 - **Drawer**: Base UI's drawer (swipe to close). No icon tile, progress bar or `DrawerSummary`; compose them in `Drawer.Content`.
+- **ListTable → Table**: `useListState` keeps the state; the columns are written as `Table.Head` / `Table.Cell`.
+- **Modals**: `Dialog.Header` / `Body` / `Footer`; fields with `Field` (`setServerErrors` becomes `invalid` + `Field.Error`).
+- **App sidebar → Sidebar**: the `nav` from `app_get_my_session` maps to `Sidebar.Link`s; the collapsed state goes to the person's preferences (`lib/prefs.ts`).
 - **Menu**: `MenuItem onSelect` → `Menu.Item onClick`; `danger` → `data-danger`. Disabled items are reachable and announced.
 - **Colors**: the radar blue is gone from chrome; screens that colored by brand use ink, and status keeps its own tokens.
