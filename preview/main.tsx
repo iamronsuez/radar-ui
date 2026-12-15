@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { EllipsisVertical } from "lucide-react";
 import { AlertDialog } from "../src/components/alert-dialog";
 import { Avatar } from "../src/components/avatar";
+import { Badge } from "../src/components/badge";
+import { Card } from "../src/components/card";
 import { Button } from "../src/components/button";
 import { Checkbox } from "../src/components/checkbox";
 import { Combobox } from "../src/components/combobox";
@@ -19,6 +21,7 @@ import { Tooltip } from "../src/components/tooltip";
 // Sample data for the preview only.
 const params = new URLSearchParams(location.search);
 if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+if (params.get("look") === "greptile") document.documentElement.classList.add("theme-greptile");
 
 type Person = { id: string; name: string; initials: string; detail: string };
 const people: Person[] = [
@@ -39,7 +42,7 @@ const periods = [
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="border-b border-line pb-2 text-base font-bold">{title}</h2>
+      <h2 className="border-b border-line pb-2 font-heading text-base font-bold greptile:border-0 greptile:pb-0 greptile:font-medium">{title}</h2>
       {children}
     </section>
   );
@@ -62,9 +65,43 @@ function App() {
     <Tooltip.Provider>
       <main className="mx-auto flex max-w-3xl flex-col gap-10 p-8">
         <header className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold">@radar/ui</h1>
-          <p className="text-ink-muted">Radar Contable sobre Base UI, con el look de sus ejemplos. Datos de ejemplo.</p>
+          <h1 className="font-heading text-2xl font-bold greptile:font-medium">@radar/ui</h1>
+          <p className="text-ink-muted">
+            Radar Contable sobre Base UI. Look: {params.get("look") === "greptile" ? "Greptile" : "Base UI"}. Datos de ejemplo.
+          </p>
         </header>
+
+        <Section title="Cartera">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { name: "Panadería La Espiga SpA", rut: "76.935.758-0", tone: "danger", light: "Urgente", f29: ["danger", "Sin declarar"], open: 4 },
+              { name: "Clínica Dental Sonríe SpA", rut: "78.004.551-7", tone: "warning", light: "Atención", f29: ["warning", "Por vencer"], open: 1 },
+              { name: "Inversiones Pehuén SpA", rut: "76.551.220-1", tone: "info", light: "Informativo", f29: ["success", "Declarado"], open: 1 },
+              { name: "Comercial Los Aromos Ltda.", rut: "77.890.115-4", tone: "success", light: "Al día", f29: ["success", "Declarado"], open: 0 },
+            ].map((f) => (
+              <Card.Root key={f.rut}>
+                <Card.Header>
+                  <div className="min-w-0">
+                    <Card.Title>{f.name}</Card.Title>
+                    <Card.Description>{f.rut}</Card.Description>
+                  </div>
+                  <Badge tone={f.tone as "danger"}>{f.light}</Badge>
+                </Card.Header>
+                <Card.Content className="flex items-center justify-between">
+                  <span className="text-ink-muted">F29 noviembre</span>
+                  <Badge tone={f.f29[0] as "danger"}>{f.f29[1]}</Badge>
+                </Card.Content>
+                <Card.Content className="flex items-center justify-between pt-0">
+                  <span className="text-ink-muted">Hallazgos abiertos</span>
+                  <span className="font-medium tabular-nums">{f.open}</span>
+                </Card.Content>
+              </Card.Root>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge>Sin revisar</Badge>
+          </div>
+        </Section>
 
         <Section title="Tabs">
           <Tabs.Root value={tab} onValueChange={(v) => setTab(String(v))}>

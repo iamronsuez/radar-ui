@@ -27,50 +27,53 @@ async function clipAround(page, locator, file) {
   await warm.close();
 }
 
-for (const theme of ["light", "dark"]) {
+for (const [look, theme] of [["base", "light"], ["base", "dark"], ["greptile", "light"], ["greptile", "dark"]]) {
+  const q = `theme=${theme}&look=${look}`;
+  const tag = `${look}-${theme}`;
   const page = await browser.newPage({ viewport: { width: 900, height: 1500 }, deviceScaleFactor: 2 });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(`${base}?theme=${theme}`);
+  await page.goto(`${base}?${q}`);
   await ready(page);
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${out}/all-${theme}.png`, fullPage: true });
+  await page.screenshot({ path: `${out}/all-${tag}.png`, fullPage: true });
 
   const period = page.getByTestId("period");
   await period.click();
   await page.waitForTimeout(250);
-  await clipAround(page, period, `${out}/select-open-${theme}.png`);
+  await clipAround(page, period, `${out}/select-open-${tag}.png`);
   await page.keyboard.press("Escape");
 
   const team = page.locator("#team");
   await team.click();
   await page.keyboard.type("cam");
   await page.waitForTimeout(250);
-  await clipAround(page, team, `${out}/combobox-open-${theme}.png`);
+  await clipAround(page, team, `${out}/combobox-open-${tag}.png`);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
   const more = page.getByRole("button", { name: "Más acciones para Panadería La Espiga" });
   await more.click();
   await page.waitForTimeout(250);
-  await clipAround(page, more, `${out}/menu-open-${theme}.png`);
+  await clipAround(page, more, `${out}/menu-open-${tag}.png`);
   await page.keyboard.press("Escape");
 
   for (const which of ["drawer", "confirm"]) {
     const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
     p2.on("pageerror", (e) => errors.push(String(e)));
-    await p2.goto(`${base}?theme=${theme}&open=${which}`);
+    await p2.goto(`${base}?${q}&open=${which}`);
     await p2.waitForTimeout(700);
-    await p2.screenshot({ path: `${out}/${which}-${theme}.png` });
+    await p2.screenshot({ path: `${out}/${which}-${tag}.png` });
     await p2.close();
   }
-  check(errors.length === 0, `${theme}: no console errors ${errors.join(" | ")}`);
+  check(errors.length === 0, `${tag}: no console errors ${errors.join(" | ")}`);
   await page.close();
 }
 
+// Behavior is the same in both looks; check it in Greptile's, the one with more overrides.
 const page = await browser.newPage();
-await page.goto(base);
+await page.goto(`${base}?look=greptile`);
 await ready(page);
 const panel = () => page.locator('[role="tabpanel"]:not([hidden])').innerText();
 

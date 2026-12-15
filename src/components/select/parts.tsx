@@ -10,7 +10,7 @@ import { cn, withClass } from "../../lib/utils";
 export const Root = BaseSelect.Root;
 
 export function Label({ className, ...props }: React.ComponentProps<typeof BaseSelect.Label>) {
-  return <BaseSelect.Label {...props} className={withClass("cursor-default text-sm font-bold text-ink", className)} />;
+  return <BaseSelect.Label {...props} className={withClass("cursor-default text-sm font-bold text-ink greptile:font-medium", className)} />;
 }
 
 export function Trigger({ className, ...props }: React.ComponentProps<typeof BaseSelect.Trigger>) {

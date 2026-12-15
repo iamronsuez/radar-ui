@@ -1,8 +1,11 @@
 # @radar/ui
 
-Radar Contable's React components on [Base UI](https://base-ui.com) (MIT), shaped like Base UI:
+Radar Contable's React components on [Base UI](https://base-ui.com) (MIT), shaped like Base UI. Two looks over the same components, both in light and dark:
 
-- **The look of Base UI's examples:** neutral ink on white (inverted in dark), 1px ink borders, square corners, 32px controls, 14px text, a hard offset shadow on what floats, the highlighted row inverted. Status colors (`negative`, `warning`, `ok`, `info`) are only for status.
+- **Base UI** (default): the look of Base UI's examples. Neutral ink on white (inverted in dark), 1px ink borders, square corners, 32px controls, 14px text, a hard offset shadow on what floats, the highlighted row inverted. Inter.
+- **Greptile** (`.theme-greptile` on `<html>`): in the style of Greptile's UI, with our own values. Soft gray borders, rounded corners, pill switches and avatars, soft shadows, tabs as a segmented control, a dark inverted tooltip, soft-tinted badges. DM Sans for text, Archivo for headings.
+
+Status colors (`negative`, `warning`, `ok`, `info`) are only for status in both.
 - **Base UI's API by parts:** each component is a namespace of styled parts that take every Base UI prop plus `className` (string or function of state). Popups fold Portal + Positioner (+ Backdrop) into one `Popup` that also takes the positioner's `side`, `align` and `sideOffset`.
 
 ```tsx
@@ -36,6 +39,8 @@ import { Select } from "@radar/ui/components/select";
 | `dialog` / `alert-dialog` | Root, Trigger, Popup, Title, Description, Actions, Close |
 | `drawer` | Root, Trigger, Popup (`width`: sm, md, lg), Header, Title, Description, Content, Footer, Close |
 | `avatar` | Root, Image, Fallback |
+| `card` | Root, Header, Title, Description, Content |
+| `badge` | `Badge` (`tone`: neutral, danger, warning, success, info) |
 | `kbd` | `Kbd` |
 
 Labels: wrap a Switch, Checkbox or Radio in a `<label>` with its text; Select has `Select.Label`; a Combobox `Label` takes `htmlFor` its `Input`'s id.
@@ -51,15 +56,15 @@ React 19 and Tailwind v4.
 @source "../node_modules/@radar/ui/src";
 ```
 
-Next.js: `transpilePackages: ["@radar/ui"]`. Dark mode: the `.dark` class on `<html>`.
+Next.js: `transpilePackages: ["@radar/ui"]`. Dark mode: the `.dark` class on `<html>`. Greptile look: `.theme-greptile` on `<html>` (combines with `.dark`).
 
 ## Develop
 
 ```sh
 pnpm install
-pnpm preview      # http://localhost:4620, ?theme=dark for dark
+pnpm preview      # http://localhost:4620, ?theme=dark for dark, ?look=greptile for the Greptile look
 pnpm typecheck
-pnpm shots [dir]  # screenshots in light and dark with popups open, plus 30 keyboard/ARIA checks
+pnpm shots [dir]  # screenshots of both looks in light and dark with popups open, plus 32 keyboard/ARIA checks
 ```
 
 ## Moving the portal from `packages/ui`

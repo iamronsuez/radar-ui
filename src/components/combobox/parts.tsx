@@ -16,7 +16,7 @@ export const Value = BaseCombobox.Value;
 export const Collection = BaseCombobox.Collection;
 
 export function Label({ className, ...props }: React.ComponentProps<"label">) {
-  return <label {...props} className={["cursor-default text-sm font-bold text-ink", className].filter(Boolean).join(" ")} />;
+  return <label {...props} className={["cursor-default text-sm font-bold text-ink greptile:font-medium", className].filter(Boolean).join(" ")} />;
 }
 
 /** The bordered box around the input, chips and buttons; draws the focus ring for all of them. */
@@ -25,7 +25,7 @@ export function InputGroup({ className, ...props }: React.ComponentProps<typeof 
     <BaseCombobox.InputGroup
       {...props}
       className={withClass(
-        "relative flex min-h-8 w-full cursor-text flex-wrap items-center gap-0.5 border border-line bg-surface pr-14 pl-2 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-ink data-disabled:border-ink-disabled",
+        "relative flex min-h-8 w-full cursor-text flex-wrap items-center gap-0.5 rounded-control border border-control-border bg-surface pr-14 pl-2 shadow-control focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-focus greptile:focus-within:outline-offset-2 data-disabled:border-ink-disabled",
         className,
       )}
     />
@@ -69,12 +69,12 @@ export function Chip({ children, removeLabel, className, ...props }: React.Compo
     <BaseCombobox.Chip
       {...props}
       className={withClass(
-        "group flex min-h-[calc(1.5rem-2px)] cursor-default items-center gap-1 overflow-hidden bg-hover py-0 pr-[0.2rem] pl-[0.4rem] text-sm leading-none text-ink outline-none focus-within:bg-ink focus-within:text-surface [@media(hover:hover)]:data-highlighted:bg-ink [@media(hover:hover)]:data-highlighted:text-surface",
+        "group flex min-h-[calc(1.5rem-2px)] cursor-default items-center gap-1 overflow-hidden rounded-item bg-surface-muted py-0 pr-[0.2rem] pl-[0.4rem] text-sm leading-none text-ink outline-none focus-within:bg-highlight focus-within:text-on-highlight [@media(hover:hover)]:data-highlighted:bg-highlight [@media(hover:hover)]:data-highlighted:text-on-highlight greptile:focus-within:bg-pressed greptile:[@media(hover:hover)]:data-highlighted:bg-pressed",
         className,
       )}
     >
       {children}
-      <BaseCombobox.ChipRemove aria-label={removeLabel} className="flex size-4 items-center justify-center border-0 bg-transparent p-0 text-inherit hover:bg-pressed group-focus-within:hover:bg-ink-muted">
+      <BaseCombobox.ChipRemove aria-label={removeLabel} className="flex size-4 items-center justify-center border-0 bg-transparent p-0 text-inherit hover:bg-pressed group-focus-within:hover:bg-ink-muted rounded-item">
         <X aria-hidden className="size-3" />
       </BaseCombobox.ChipRemove>
     </BaseCombobox.Chip>

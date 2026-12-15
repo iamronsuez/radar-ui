@@ -9,7 +9,7 @@ export function Root({ className, ...props }: React.ComponentProps<typeof BaseAv
   return (
     <BaseAvatar.Root
       {...props}
-      className={withClass("inline-flex size-8 shrink-0 items-center justify-center overflow-hidden border border-line bg-hover align-middle text-xs font-medium text-ink select-none", className)}
+      className={withClass("inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-pill border border-line bg-surface-muted align-middle text-xs font-medium text-ink select-none", className)}
     />
   );
 }

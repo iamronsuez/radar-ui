@@ -1,56 +1,191 @@
 /*
- * The look of Base UI's examples: neutral ink on white (inverted in dark), 1px ink borders,
- * square corners, 32px controls, 14px text, a hard offset shadow on what floats.
- * Status colors are only for status (findings, deadlines), never for chrome.
+ * Two looks over the same parts, picked with a class on <html>:
+ * - default: Base UI's examples. Ink on white (inverted in dark), 1px ink borders, square
+ *   corners, a hard offset shadow, the highlighted row inverted.
+ * - `theme-greptile`: Greptile UI's feel, in our own values. Soft neutrals, light hairlines,
+ *   rounded corners, soft shadows, charcoal primary, gray highlighted rows, DM Sans + Archivo.
+ * Dark mode is `.dark` on <html>, with either look. Status colors are only for status.
  */
 :root {
   --surface: #ffffff;
+  --surface-muted: #f5f5f5;
   --ink: #0a0a0a;
   --ink-muted: #525252;
   --ink-disabled: #737373;
   --line: #0a0a0a;
+  --control-border: #0a0a0a;
+  --check-border: #0a0a0a;
   --hover: #f5f5f5;
   --pressed: #e5e5e5;
+  --highlight: #0a0a0a;
+  --on-highlight: #ffffff;
+  --primary: #0a0a0a;
+  --on-primary: #ffffff;
+  --thumb-off: #0a0a0a;
+  --thumb-on: #ffffff;
+  --track-off: #ffffff;
+  --focus: #0a0a0a;
   --negative: #b91c1c;
+  --negative-soft: #fef2f2;
   --warning: #a16207;
+  --warning-soft: #fefce8;
   --ok: #15803d;
+  --ok-soft: #f0fdf4;
   --info: #1d4ed8;
+  --info-soft: #eff6ff;
   --scrim: rgb(0 0 0 / 0.2);
-  --shadow-offset-value: 0.25rem 0.25rem 0 rgb(0 0 0 / 0.12);
+  --shadow-popup-value: 0.25rem 0.25rem 0 rgb(0 0 0 / 0.12);
+  --shadow-control-value: none;
+  --r-control: 0px;
+  --r-popup: 0px;
+  --r-item: 0px;
+  --r-pill: 0px;
+  --font-sans-value: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading-value: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono-value: "JetBrains Mono", ui-monospace, monospace;
 }
 
-.dark,
-[data-theme="dark"] {
+.dark {
   color-scheme: dark;
   --surface: #0a0a0a;
+  --surface-muted: #171717;
   --ink: #ffffff;
   --ink-muted: #a3a3a3;
   --ink-disabled: #a3a3a3;
   --line: #ffffff;
+  --control-border: #ffffff;
+  --check-border: #ffffff;
   --hover: #262626;
   --pressed: #404040;
+  --highlight: #ffffff;
+  --on-highlight: #0a0a0a;
+  --primary: #ffffff;
+  --on-primary: #0a0a0a;
+  --thumb-off: #ffffff;
+  --thumb-on: #0a0a0a;
+  --track-off: #0a0a0a;
+  --focus: #ffffff;
   --negative: #f87171;
+  --negative-soft: #2a1010;
   --warning: #facc15;
+  --warning-soft: #2a2408;
   --ok: #4ade80;
+  --ok-soft: #0c2414;
   --info: #93c5fd;
+  --info-soft: #0f1d33;
   --scrim: rgb(0 0 0 / 0.5);
-  --shadow-offset-value: none;
+  --shadow-popup-value: none;
 }
+
+.theme-greptile {
+  --surface: #fdfdfd;
+  --surface-muted: #efefef;
+  --ink: #383838;
+  --ink-muted: #5c5c5c;
+  --ink-disabled: #9a9a9a;
+  --line: #ececec;
+  --control-border: #e1e1e1;
+  --check-border: #b4b4b4;
+  --hover: #f1f1f1;
+  --pressed: #dcdcdc;
+  --highlight: #efefef;
+  --on-highlight: #2b2b2b;
+  --primary: #2b2b2b;
+  --on-primary: #fdfdfd;
+  --thumb-off: #ffffff;
+  --thumb-on: #ffffff;
+  --track-off: #e4e4e4;
+  --focus: #5a5a5a;
+  --negative: #7a1020;
+  --negative-soft: #fde9e8;
+  --warning: #4d3d05;
+  --warning-soft: #fbefc4;
+  --ok: #0b4d31;
+  --ok-soft: #d3f7e2;
+  --info: #1b2c99;
+  --info-soft: #e8eefd;
+  --scrim: rgb(40 40 40 / 0.4);
+  --shadow-popup-value: 0 10px 28px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.06);
+  --shadow-control-value: 0 1px 2px rgb(0 0 0 / 0.05);
+  --r-control: 0.375rem;
+  --r-popup: 0.625rem;
+  --r-item: 0.25rem;
+  --r-pill: 9999px;
+  --font-sans-value: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading-value: "Archivo", "DM Sans", ui-sans-serif, sans-serif;
+  --font-mono-value: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.theme-greptile.dark {
+  --surface: #181818;
+  --surface-muted: #2c2c2c;
+  --ink: #ececec;
+  --ink-muted: #a6a6a6;
+  --ink-disabled: #747474;
+  --line: #2c2c2c;
+  --control-border: #3a3a3a;
+  --check-border: #5c5c5c;
+  --hover: #262626;
+  --pressed: #363636;
+  --highlight: #2e2e2e;
+  --on-highlight: #f2f2f2;
+  --primary: #f4f4f4;
+  --on-primary: #181818;
+  --thumb-off: #d4d4d4;
+  --thumb-on: #181818;
+  --track-off: #363636;
+  --focus: #a6a6a6;
+  --negative: #ffc9c6;
+  --negative-soft: #46111a;
+  --warning: #f0c27a;
+  --warning-soft: #45321a;
+  --ok: #a9e6bd;
+  --ok-soft: #173a2a;
+  --info: #93cdf0;
+  --info-soft: #18354a;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-popup-value: 0 10px 28px rgb(0 0 0 / 0.5);
+  --shadow-control-value: none;
+}
+
+/* Structure that tokens can't express (e.g. tabs as a segmented control) uses this variant. */
+@custom-variant greptile (&:where(.theme-greptile, .theme-greptile *));
 
 @theme inline {
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-disabled: var(--ink-disabled);
   --color-line: var(--line);
+  --color-control-border: var(--control-border);
+  --color-check-border: var(--check-border);
   --color-hover: var(--hover);
   --color-pressed: var(--pressed);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-thumb-off: var(--thumb-off);
+  --color-thumb-on: var(--thumb-on);
+  --color-track-off: var(--track-off);
+  --color-focus: var(--focus);
   --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-scrim: var(--scrim);
-  --shadow-offset: var(--shadow-offset-value);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --shadow-popup: var(--shadow-popup-value);
+  --shadow-control: var(--shadow-control-value);
+  --radius-control: var(--r-control);
+  --radius-popup: var(--r-popup);
+  --radius-item: var(--r-item);
+  --radius-pill: var(--r-pill);
+  --font-sans: var(--font-sans-value);
+  --font-heading: var(--font-heading-value);
+  --font-mono: var(--font-mono-value);
 }

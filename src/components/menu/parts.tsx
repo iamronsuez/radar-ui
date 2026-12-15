@@ -32,7 +32,7 @@ export function Popup({ className, side, align, sideOffset = 4, collisionPadding
 
 /** One action: a verb and the thing ("Descargar informe"). `data-danger` turns it red. */
 export function Item({ className, ...props }: React.ComponentProps<typeof BaseMenu.Item>) {
-  return <BaseMenu.Item {...props} className={withClass(item + " data-danger:text-negative data-danger:data-highlighted:text-surface data-danger:data-highlighted:before:bg-negative", className)} />;
+  return <BaseMenu.Item {...props} className={withClass(item + " data-danger:text-negative data-danger:data-highlighted:text-surface data-danger:data-highlighted:before:bg-negative greptile:data-danger:data-highlighted:text-negative greptile:data-danger:data-highlighted:before:bg-negative-soft", className)} />;
 }
 
 export function Separator({ className, ...props }: React.ComponentProps<typeof BaseMenu.Separator>) {
