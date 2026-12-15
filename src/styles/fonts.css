@@ -1,0 +1,2 @@
+/* Design system faces. Import this first in the app's CSS: a url() @import must precede every other rule. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
