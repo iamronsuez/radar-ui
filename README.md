@@ -63,7 +63,7 @@ React 19 and Tailwind v4.
 @source "../node_modules/@radar/ui/src";
 ```
 
-Next.js: `transpilePackages: ["@radar/ui"]`. Dark mode: the `.dark` class on `<html>`. Greptile look: `.theme-greptile` on `<html>` (combines with `.dark`).
+Next.js: `transpilePackages: ["@radar/ui"]`. Install from git pinned to a commit: `"@radar/ui": "github:iamronsuez/radar-ui#<sha>"`. Next to another design system that shares the token names (the portal's `packages/ui`), import only `@radar/ui/tokens.css` after it: shared names take these values, and `body` stays the app's. Dark mode: the `.dark` class on `<html>`. Greptile look: `.theme-greptile` on `<html>` (combines with `.dark`).
 
 ## Develop
 

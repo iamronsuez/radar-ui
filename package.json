@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Radar Contable's React components on Base UI, with the radar theme.",
+  "description": "Radar Contable's React components on Base UI, in Base UI's look or Greptile's style.",
   "exports": {
     "./fonts.css": "./src/styles/fonts.css",
     "./styles.css": "./src/styles/globals.css",
+    "./tokens.css": "./src/styles/tokens.css",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*/index.ts"
   },
