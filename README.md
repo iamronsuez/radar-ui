@@ -4,9 +4,9 @@ Radar Contable's React components on [Base UI](https://base-ui.com) (MIT), with 
 
 It replaces `packages/ui` in the `radar-contable` monorepo step by step:
 
-1. **Now:** `Select`, `Tabs`, `Switch`, `Checkbox` (+ `Radio`, `ChoiceGroup`), `Combobox`.
-2. Next: `Drawer`, `ConfirmDialog`, `Menu`, `Tooltip` (off Radix).
-3. Then: `SearchPalette` (off cmdk), and Radix leaves the portal.
+1. Done: `Select`, `Tabs`, `Switch`, `Checkbox` (+ `Radio`, `ChoiceGroup`), `Combobox`.
+2. Done: `Drawer` (+ `DrawerSummary`), `ConfirmDialog`, `Menu` (+ items, separator, label, radio), `Tooltip`; `Button` and `Kbd` come along unchanged.
+3. Next: `SearchPalette` (off cmdk), and the rest of `packages/ui` that still imports Radix (`filter-bar`, `saved-views`, `help`, `term`, `column-picker`, `list-bar`, `paste-dialog`), then Radix leaves the portal.
 
 ## Use it in an app
 
@@ -40,3 +40,6 @@ pnpm shots [dir]  # screenshots in light and dark, popups open, and keyboard/ARI
 - **Checkbox** is a Base UI checkbox (`role="checkbox"` on a span), not a hidden native input. `onChange(e)` still gets `e.target.checked`; `ref` points at the box (for focus). Use it controlled (`checked`) or with `Controller`, not `register`.
 - **Tabs**: a disabled tab is reachable with the arrow keys and announced as unavailable, but never opens (the ARIA recommendation). Before, the keys skipped it.
 - **Radio** stays a native input, so `register` still works.
+- **Menu**: `MenuItem` keeps `onSelect`. A disabled item is reachable with the arrow keys and announced as unavailable (Radix skipped it). A custom `trigger` must forward its ref and props (our `Button` does).
+- **Tooltip**: the trigger is `children` as before (no `asChild`); it must forward its ref and props.
+- **Drawer / ConfirmDialog**: same props. `ConfirmDialog` still starts on «Cancelar» and the scrim still cancels.

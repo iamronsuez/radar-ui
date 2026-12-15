@@ -34,6 +34,21 @@ for (const theme of ["light", "dark"]) {
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${out}/combobox-open-${theme}.png`, clip: { x: 0, y: 330, width: 900, height: 420 } });
   await page.keyboard.press("Escape");
+  const more = page.getByRole("button", { name: "Más acciones para Panadería La Espiga" });
+  await more.scrollIntoViewIfNeeded();
+  await more.click();
+  await page.waitForTimeout(250);
+  const box = await more.boundingBox();
+  await page.screenshot({ path: `${out}/menu-open-${theme}.png`, clip: { x: 0, y: Math.max(0, box.y - 120), width: 900, height: 420 } });
+  await page.keyboard.press("Escape");
+  for (const which of ["drawer", "confirm"]) {
+    const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    p2.on("pageerror", (e) => errors.push(String(e)));
+    await p2.goto(`${base}?theme=${theme}&open=${which}`);
+    await p2.waitForTimeout(500);
+    await p2.screenshot({ path: `${out}/${which}-${theme}.png` });
+    await p2.close();
+  }
   check(errors.length === 0, `${theme}: no console errors ${errors.join(" | ")}`);
   await page.close();
 }
@@ -73,6 +88,55 @@ await page.keyboard.type("mat");
 await page.keyboard.press("ArrowDown");
 await page.keyboard.press("Enter");
 check((await page.locator("[aria-labelledby=owner-label]").innerText()).includes("Matías Soto"), "combobox: type + Enter picks");
+
+// Menu: keyboard opens it, arrows move, Enter runs, Escape returns focus.
+const more = page.getByRole("button", { name: "Más acciones para Panadería La Espiga" });
+await more.focus();
+await page.keyboard.press("Enter");
+await page.getByRole("menu").waitFor();
+check((await page.getByRole("menuitem", { name: /Pausar robot/ }).getAttribute("aria-disabled")) === "true", "menu: disabled item is announced as disabled");
+// Opening from the keyboard highlights the first item.
+await page.keyboard.press("ArrowDown");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(200);
+check((await page.getByTestId("last").innerText()).includes("Exportar"), "menu: arrows + Enter run the item");
+check((await page.getByRole("menu").count()) === 0, "menu: closes after picking");
+await more.focus();
+await page.keyboard.press("Enter");
+await page.getByRole("menu").waitFor();
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
+check(await more.evaluate((el) => el === document.activeElement), "menu: Escape returns focus to the trigger");
+await page.getByRole("button", { name: "Ordenar" }).click();
+await page.getByRole("menuitemradio", { name: "Por nombre" }).click();
+await page.waitForTimeout(200);
+check((await page.getByTestId("last").innerText()).includes("orden: name"), "menu: radio item sets the value");
+await page.keyboard.press("Escape");
+// Tooltip: shows on keyboard focus.
+await page.getByRole("button", { name: "Buscar" }).focus();
+await page.waitForTimeout(700);
+check((await page.getByText("Atajo: Ctrl + K").count()) === 1, "tooltip: shows on focus");
+// Drawer: dialog named by its title, Escape closes and returns focus.
+const invite = page.getByRole("button", { name: "Invitar persona" });
+await invite.click();
+const dlg = page.getByRole("dialog", { name: "Invitar persona" });
+await dlg.waitFor();
+check((await dlg.count()) === 1, "drawer: a dialog named by its title");
+check(await dlg.evaluate((el) => el.contains(document.activeElement)), "drawer: focus moves inside");
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+check((await page.getByRole("dialog").count()) === 0, "drawer: Escape closes");
+check(await invite.evaluate((el) => el === document.activeElement), "drawer: focus returns to the button that opened it");
+// ConfirmDialog: alertdialog, focus on Cancelar, confirm runs and closes.
+await more.click();
+await page.getByRole("menuitem", { name: "Eliminar empresa" }).click();
+const alert = page.getByRole("alertdialog", { name: "¿Eliminar Panadería La Espiga SpA?" });
+await alert.waitFor();
+check((await alert.count()) === 1, "confirm: an alertdialog named by its question");
+check((await page.evaluate(() => document.activeElement?.textContent)) === "Cancelar", "confirm: focus starts on Cancelar");
+await page.getByRole("button", { name: "Eliminar empresa" }).click();
+await page.waitForTimeout(300);
+check((await page.getByRole("alertdialog").count()) === 0 && (await page.getByTestId("last").innerText()).includes("Eliminar"), "confirm: the verb runs onConfirm and closes");
 
 await browser.close();
 await server.close();
